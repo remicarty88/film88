@@ -24,31 +24,38 @@ scraper = cloudscraper.create_scraper(
 
 # Список максимально стабильных зеркал
 MIRRORS = [
-    "https://hdrezka.website/",
-    "https://rezka.ag/", 
     "https://hdrezka.ag/", 
+    "https://rezka.ag/", 
     "https://hdrezka.me/", 
-    "https://hdrezka.sh/"
+    "https://hdrezka.sh/",
+    "https://hdrezka.website/",
+    "https://hdrezka.ac/",
+    "https://hdrezka.lv/"
 ]
 current_mirror_index = 0
+
+def create_new_scraper():
+    """Создает новый экземпляр cloudscraper с актуальными заголовками"""
+    return cloudscraper.create_scraper(
+        browser={
+            'browser': 'chrome',
+            'platform': 'windows',
+            'desktop': True,
+            'mobile': False
+        }
+    )
+
+scraper = create_new_scraper()
 
 def get_session(mirror_idx=None):
     """Создает сессию с поддержкой cloudscraper и ротацией зеркал"""
     global current_mirror_index
     idx = mirror_idx if mirror_idx is not None else current_mirror_index
     origin = MIRRORS[idx].rstrip('/')
+    logger.info(f"Using mirror: {origin}")
     s = HdRezkaSession(origin)
-    # Инициализируем cloudscraper внутри сессии
-    s.session = cloudscraper.create_scraper(
-        browser={
-            'browser': 'chrome',
-            'platform': 'windows',
-            'desktop': True
-        }
-    )
+    s.session = create_new_scraper()
     return s
-
-session = get_session()
 
 app = FastAPI()
 
@@ -311,3 +318,4 @@ if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("PORT", 8000))
     uvicorn.run(app, host="0.0.0.0", port=port)
+
