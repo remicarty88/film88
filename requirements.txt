@@ -1,0 +1,7 @@
+fastapi==0.110.0
+uvicorn==0.27.1
+cloudscraper==1.2.71
+requests==2.31.0
+beautifulsoup4==4.12.3
+python-multipart
+# HdRezkaApi is a local package, we'll need to make sure it's discoverable
